@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Day2Day Lite</title>
+  <link rel="stylesheet" href="./styles.css?v=1" />
+</head>
+<script src="./app.js?v=1"></script>
+<body>
+  <div class="app">
+
+  <!-- LOGIN VIEW -->
+  <section id="view-login" class="card">
+    <h1>Вход</h1>
+    <p class="muted">: <b> / </b>, <b> / </b></p>
+
+    <form id="login-form" class="grid">
+      <label>
+        Логин
+        <input id="login-username" type="text" autocomplete="username" required />
+      </label>
+
+      <label>
+        Пароль
+        <input id="login-password" type="password" autocomplete="current-password" required />
+      </label>
+
+      <button type="submit">Войти</button>
+      <div id="login-error" class="error hidden"></div>
+    </form>
+  </section>
+
+  <!-- DASHBOARD VIEW (скрыт до логина) -->
+  <section id="view-dashboard" class="hidden">
+
+    <header class="topbar">
+      <div>
+        <h1>Личная статистика</h1>
+        <div class="muted">Пользователь: <b id="current-user"></b></div>
+        <div class="muted small">День: <b id="selected-day-label"></b></div>
+      </div>
+
+      <div style="display:flex; gap:12px; align-items:flex-start;">
+        <!-- мини-календарь -->
+        <div class="mini-cal card" id="mini-cal">
+          <div class="mini-cal-head">
+            <button class="mini-cal-nav" id="cal-prev" title="Предыдущий месяц">‹</button>
+            <div class="mini-cal-title" id="cal-title"></div>
+            <button class="mini-cal-nav" id="cal-next" title="Следующий месяц">›</button>
+          </div>
+
+          <div class="mini-cal-week">
+            <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
+          </div>
+
+          <div class="mini-cal-grid" id="cal-grid"></div>
+
+          <div class="mini-cal-foot">
+            <button class="secondary mini-cal-btn" id="cal-today" type="button">Сегодня</button>
+            <button class="secondary mini-cal-btn" id="cal-all" type="button">Всё</button>
+          </div>
+        </div>
+
+        <button id="btn-logout" class="secondary" type="button">Выйти</button>
+      </div>
+    </header>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Итоги</h2>
+        <div class="stats">
+          <div class="stat">
+            <div class="muted">Заработал</div>
+            <div class="big" id="stat-earned">0 ₽</div>
+          </div>
+          <div class="stat">
+            <div class="muted">Потратил</div>
+            <div class="big" id="stat-spent">0 ₽</div>
+          </div>
+          <div class="stat">
+            <div class="muted">Баланс</div>
+            <div class="big" id="stat-balance">0 ₽</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Действия</h2>
+        <div class="actions">
+          <button id="btn-open-add-event" type="button">Добавить событие</button>
+          <button id="btn-open-add-expense" type="button">Добавить расход</button>
+          <button id="btn-open-add-income" type="button">Добавить доход</button>
+        </div>
+        <p class="muted small">
+          Доход считается из событий “работа” и из вручную добавленных доходов.
+        </p>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>События</h2>
+        <div id="events-list" class="list"></div>
+        <div id="events-empty" class="muted small">Пока нет событий</div>
+      </div>
+
+      <div class="card">
+        <h2>Расходы</h2>
+        <div id="expenses-list" class="list"></div>
+        <div id="expenses-empty" class="muted small">Пока нет расходов</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <h2>Доходы</h2>
+      <div id="incomes-list" class="list"></div>
+      <div id="incomes-empty" class="muted small">Пока нет доходов</div>
+    </div>
+
+  </section>
+
+  <!-- MODALS: должны быть ВНЕ section dashboard/login -->
+  <!-- modal-event -->
+  <div id="modal-event" class="modal hidden">
+    <div class="modal-content card">
+      <div class="modal-head">
+        <h2>Добавить событие</h2>
+        <button class="icon" id="btn-close-event" type="button">✕</button>
+      </div>
+
+      <form id="event-form" class="grid">
+        <label>
+          Название
+          <input id="event-title" type="text" required />
+        </label>
+
+        <label>
+          Дата
+          <input id="event-date" type="date" required />
+        </label>
+
+        <div class="row2">
+          <label>
+            Время начала (чч:мм)
+            <input id="event-start" type="time" required />
+          </label>
+
+          <label>
+            Время конца (чч:мм)
+            <input id="event-end" type="time" required />
+          </label>
+        </div>
+
+        <label>
+          Тэг
+          <select id="event-tag" required>
+            <option value="работа">работа</option>
+            <option value="встреча">встреча</option>
+            <option value="учеба">учеба</option>
+            <option value="отдых">отдых</option>
+          </select>
+        </label>
+
+        <div id="work-rate-wrap" class="hidden">
+          <label>
+            Ставка в час (₽)
+            <input id="event-rate" type="number" min="0" step="1" />
+          </label>
+          <p class="muted small">
+            Доход = ставка × длительность (в часах), округление до целого часа.
+          </p>
+        </div>
+
+        <div id="event-error" class="error hidden"></div>
+
+        <div class="row2">
+          <button type="submit">Сохранить</button>
+          <button type="button" class="secondary" id="btn-cancel-event">Отмена</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- modal-expense -->
+  <div id="modal-expense" class="modal hidden">
+    <div class="modal-content card">
+      <div class="modal-head">
+        <h2>Добавить расход</h2>
+        <button class="icon" id="btn-close-expense" type="button">✕</button>
+      </div>
+
+      <form id="expense-form" class="grid">
+        <label>
+          Название
+          <input id="expense-title" type="text" required />
+        </label>
+
+        <label>
+          Стоимость (₽)
+          <input id="expense-amount" type="number" min="0" step="1" required />
+        </label>
+
+        <label>
+          Категория
+          <select id="expense-category" required>
+            <option value="еда">еда</option>
+            <option value="отдых">отдых</option>
+            <option value="обязательное">обязательное</option>
+          </select>
+        </label>
+
+        <div id="expense-error" class="error hidden"></div>
+
+        <div class="row2">
+          <button type="submit">Сохранить</button>
+          <button type="button" class="secondary" id="btn-cancel-expense">Отмена</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- modal-income -->
+  <div id="modal-income" class="modal hidden">
+    <div class="modal-content card">
+      <div class="modal-head">
+        <h2>Добавить доход</h2>
+        <button class="icon" id="btn-close-income" type="button">✕</button>
+      </div>
+
+      <form id="income-form" class="grid">
+        <label>
+          Название
+          <input id="income-title" type="text" required />
+        </label>
+
+        <label>
+          Стоимость (₽)
+          <input id="income-amount" type="number" min="0" step="1" required />
+        </label>
+
+        <label>
+          Категория
+          <select id="income-category" required>
+            <option value="чаевые">чаевые</option>
+            <option value="подарок">подарок</option>
+            <option value="подработка">подработка</option>
+          </select>
+        </label>
+
+        <div id="income-error" class="error hidden"></div>
+
+        <div class="row2">
+          <button type="submit">Сохранить</button>
+          <button type="button" class="secondary" id="btn-cancel-income">Отмена</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
